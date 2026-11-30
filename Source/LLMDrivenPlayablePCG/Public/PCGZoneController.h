@@ -10,6 +10,7 @@
 #include "PCGZoneController.generated.h"
 
 class UPCGComponent;
+class UPCGGraph;
 class USplineComponent;
 
 class IHttpRequest;
@@ -90,6 +91,9 @@ struct FZoneGenerationData
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone", meta = (ClampMin = "0.0"))
     FVector2D ZoneSize = FVector2D(10000.0f, 10000.0f);
 
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone Data")
+    FName Theme = FName(TEXT("forest"));
+
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Zone Data", meta = (ClampMin = "0.0", ClampMax = "1.0"))
     float TreeDensity = 0.5f;
 
@@ -130,6 +134,9 @@ public:
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PCG")
     TObjectPtr<AActor> BaseEnvironmentPCGActor;
+
+    UPROPERTY(EditAnywhere, Category = "PCG|Theme")
+    TMap<FName, TObjectPtr<UPCGGraph>> BaseEnvironmentThemeGraphs;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PCG")
     TObjectPtr<AActor> PathPCGActor;

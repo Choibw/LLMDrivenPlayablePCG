@@ -11,6 +11,9 @@
 
 #include "Components/SkeletalMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/CapsuleComponent.h"
+
+#include "Engine/World.h"
 
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
@@ -27,6 +30,7 @@
 
 #include "ZoneDialogueNPC.h"
 #include "EngineUtils.h"
+#include "CollisionQueryParams.h"
 
 #include "Animation/AnimMontage.h"
 #include "Animation/AnimInstance.h"
@@ -120,13 +124,45 @@ bool AZonePlayerCharacter::RespawnAtLocation(const FVector& RespawnLocation)
 		return false;
 	}
 
-	// 지정 위치로 이동. 충돌 때문에 이동할 수 없으면 부활 중단
-	const bool bMoved = TeleportTo(
-		RespawnLocation,
-		GetActorRotation(),
-		false,
-		false
-	);
+	bool bMoved = TeleportTo(RespawnLocation, GetActorRotation(), false, false);
+
+	UWorld* World = GetWorld();
+	if (!bMoved && World)
+	{
+		const UCapsuleComponent* Capsule = GetCapsuleComponent();
+		const UCharacterMovementComponent* Movement = GetCharacterMovement();
+		const FCollisionShape CapsuleShape = Capsule->GetCollisionShape();
+		const FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(ZoneRespawnFloor), false, this);
+		const FCollisionResponseParams ResponseParams(Capsule->GetCollisionResponseToChannels());
+		const FVector ProbeAbove(0.0f, 0.0f, Capsule->GetScaledCapsuleHalfHeight() + 60.0f);
+		const FVector ProbeBelow(0.0f, 0.0f, 150.0f);
+
+		for (float Radius = 150.0f; Radius <= 900.0f && !bMoved; Radius += 150.0f)
+		{
+			for (int32 Angle = 0; Angle < 360; Angle += 45)
+			{
+				const FVector Direction = FRotator(0.0f, Angle, 0.0f).Vector();
+				const FVector Candidate = RespawnLocation + Direction * Radius;
+				FHitResult FloorHit;
+
+				if (!World->SweepSingleByChannel(
+					FloorHit, Candidate + ProbeAbove, Candidate - ProbeBelow,
+					FQuat::Identity, Capsule->GetCollisionObjectType(),
+					CapsuleShape, QueryParams, ResponseParams)
+					|| FloorHit.bStartPenetrating || !Movement->IsWalkable(FloorHit))
+				{
+					continue;
+				}
+
+				const FVector SafeLocation = FloorHit.Location + FVector(0.0f, 0.0f, 2.0f);
+				if (TeleportTo(SafeLocation, GetActorRotation(), false, false))
+				{
+					bMoved = true;
+					break;
+				}
+			}
+		}
+	}
 
 	if (!bMoved)
 	{

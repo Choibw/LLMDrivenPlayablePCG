@@ -168,6 +168,25 @@ void APCGZoneController::ApplyBaseEnvironmentPCG()
         return;
     }
 
+    static const FName ForestTheme(TEXT("forest"));
+
+    const auto* ForestGraph = BaseEnvironmentThemeGraphs.Find(ForestTheme);
+    if (ForestGraph && IsValid(ForestGraph->Get()))
+    {
+        UPCGGraph* SelectedGraph = ForestGraph->Get();
+
+        const auto* ThemeGraph = BaseEnvironmentThemeGraphs.Find(CurrentZoneData.Theme);
+        if (ThemeGraph && IsValid(ThemeGraph->Get()))
+        {
+            SelectedGraph = ThemeGraph->Get();
+        }
+
+        if (BaseEnvironmentPCGComponent->GetGraph() != SelectedGraph)
+        {
+            BaseEnvironmentPCGComponent->SetGraph(SelectedGraph);
+        }
+    }
+
     UPCGGraphInterface* GraphInterface = BaseEnvironmentPCGComponent->GetGraphInstance();
 
     if (!GraphInterface)
@@ -658,7 +677,6 @@ void APCGZoneController::ClearSpawnedAreaPCGActors()
             bDestroyed ? TEXT("true") : TEXT("false")
         );
     }
-
     SpawnedAreaPCGActors.Empty();
 }
 
@@ -666,11 +684,11 @@ void APCGZoneController::LoadSampleZoneJson()
 {
     const FString SampleJson = TEXT(R"(
 {
-  "theme": "desert",
+  "theme": "snow",
   "base_environment": {
     "tree_density": 0.05,
-    "rock_density": 0.65,
-    "grass_density": 0.5
+    "rock_density": 0.15,
+    "grass_density": 0.3
   },
   "main_path": {
     "path_type": "main",
@@ -1324,6 +1342,7 @@ bool APCGZoneController::ApplyZoneJsonString(const FString& JsonString)
 
     // 보조 경로까지 정상적으로 읽었을 때 경로 배열 갱신
     CurrentZoneData.Paths = MoveTemp(ParsedPaths);
+    CurrentZoneData.Theme = FName(*Theme.TrimStartAndEnd().ToLower());
 
     UE_LOG(
         LogTemp,
