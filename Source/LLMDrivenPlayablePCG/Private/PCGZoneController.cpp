@@ -9,6 +9,7 @@
 #include "Components/SplineComponent.h"
 #include "Components/CapsuleComponent.h"
 #include "Components/BoxComponent.h"
+#include "Components/StaticMeshComponent.h"
 
 #include "Dom/JsonObject.h"
 #include "Serialization/JsonReader.h"
@@ -21,6 +22,7 @@
 
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Pawn.h"
+#include "Materials/MaterialInterface.h"
 
 #include "ZoneEnemySpawner.h"
 #include "ZoneGoalPoint.h"
@@ -29,6 +31,7 @@
 
 #include "TimerManager.h"
 #include "Engine/World.h"
+#include "Engine/StaticMeshActor.h"
 #include "Helpers/PCGGraphParametersHelpers.h"
 
 // Sets default values
@@ -173,17 +176,35 @@ void APCGZoneController::ApplyBaseEnvironmentPCG()
     const auto* ForestGraph = BaseEnvironmentThemeGraphs.Find(ForestTheme);
     if (ForestGraph && IsValid(ForestGraph->Get()))
     {
+        FName SelectedTheme = ForestTheme;
         UPCGGraph* SelectedGraph = ForestGraph->Get();
 
         const auto* ThemeGraph = BaseEnvironmentThemeGraphs.Find(CurrentZoneData.Theme);
         if (ThemeGraph && IsValid(ThemeGraph->Get()))
         {
+            SelectedTheme = CurrentZoneData.Theme;
             SelectedGraph = ThemeGraph->Get();
         }
 
         if (BaseEnvironmentPCGComponent->GetGraph() != SelectedGraph)
         {
             BaseEnvironmentPCGComponent->SetGraph(SelectedGraph);
+        }
+
+        if (IsValid(GroundPlane.Get()))
+        {
+            UMaterialInterface* GroundMaterial =
+                GroundMaterialsByTheme.FindRef(SelectedTheme).Get();
+
+            if (!IsValid(GroundMaterial))
+            {
+                GroundMaterial = GroundMaterialsByTheme.FindRef(ForestTheme).Get();
+            }
+
+            if (IsValid(GroundMaterial))
+            {
+                GroundPlane->GetStaticMeshComponent()->SetMaterial(0, GroundMaterial);
+            }
         }
     }
 
@@ -684,7 +705,7 @@ void APCGZoneController::LoadSampleZoneJson()
 {
     const FString SampleJson = TEXT(R"(
 {
-  "theme": "snow",
+  "theme": "grassland",
   "base_environment": {
     "tree_density": 0.05,
     "rock_density": 0.15,

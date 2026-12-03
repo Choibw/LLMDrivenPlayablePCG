@@ -12,6 +12,7 @@
 class UPCGComponent;
 class UPCGGraph;
 class USplineComponent;
+class UMaterialInterface;
 
 class IHttpRequest;
 class IHttpResponse;
@@ -19,6 +20,7 @@ class IHttpResponse;
 class AZoneEnemySpawner;
 class AZoneGoalPoint;
 class AZoneDangerArea;
+class AStaticMeshActor;
 
 UENUM(BlueprintType)
 enum class EZonePathType : uint8
@@ -137,6 +139,12 @@ public:
 
     UPROPERTY(EditAnywhere, Category = "PCG|Theme")
     TMap<FName, TObjectPtr<UPCGGraph>> BaseEnvironmentThemeGraphs;
+
+    UPROPERTY(EditAnywhere, Category = "PCG|Theme")
+    TObjectPtr<AStaticMeshActor> GroundPlane;
+
+    UPROPERTY(EditAnywhere, Category = "PCG|Theme")
+    TMap<FName, TObjectPtr<UMaterialInterface>> GroundMaterialsByTheme;
 
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "PCG")
     TObjectPtr<AActor> PathPCGActor;
