@@ -13,6 +13,8 @@
 #include "GameFramework/PawnMovementComponent.h"
 #include "GameFramework/PlayerStart.h"
 
+#include "ZonePlayerCharacter.h"
+
 AZoneGoalPoint::AZoneGoalPoint()
 {
     PrimaryActorTick.bCanEverTick = false;
@@ -132,5 +134,10 @@ void AZoneGoalPoint::OnGoalTriggerBeginOverlap(
     if (AController* Controller = PlayerPawn->GetController())
     {
         Controller->SetControlRotation(LobbyRotation);
+    }
+
+    if (AZonePlayerCharacter* PlayerCharacter = Cast<AZonePlayerCharacter>(PlayerPawn))
+    {
+        PlayerCharacter->RestoreFullHealth();
     }
 }

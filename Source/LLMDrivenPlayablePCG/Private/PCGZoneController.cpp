@@ -228,7 +228,9 @@ void APCGZoneController::ApplyBaseEnvironmentPCG()
     GraphInterface->SetGraphParameter(FName("GrassDensity"), Grass);
 
     BaseEnvironmentPCGComponent->Cleanup();
+#if WITH_EDITOR
     BaseEnvironmentPCGComponent->DirtyGenerated(EPCGComponentDirtyFlag::All);
+#endif
 
     ObservePCGGeneration(BaseEnvironmentPCGComponent);
 
@@ -445,7 +447,9 @@ void APCGZoneController::ApplyPathPCG()
             SafePathWidth
         );
 
+#if WITH_EDITOR
         PCGComponent->DirtyGenerated(EPCGComponentDirtyFlag::All);
+#endif
 
         ObservePCGGeneration(PCGComponent);
 
@@ -629,7 +633,9 @@ void APCGZoneController::ApplyAreaPCG()
         if (AreaPCGComponent)
         {
             //AreaPCGComponent->Cleanup();
+#if WITH_EDITOR
             AreaPCGComponent->DirtyGenerated(EPCGComponentDirtyFlag::All);
+#endif
 
             ObservePCGGeneration(AreaPCGComponent);
 

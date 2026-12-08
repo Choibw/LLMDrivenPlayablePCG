@@ -102,6 +102,14 @@ void AZonePlayerCharacter::ApplyDamage(float DamageAmount)
 	}
 }
 
+void AZonePlayerCharacter::RestoreFullHealth()
+{
+	if (!bIsDead)
+	{
+		CurrentHealth = MaxHealth;
+	}
+}
+
 bool AZonePlayerCharacter::RespawnAtLocation(const FVector& RespawnLocation)
 {
 	// 살아 있으면 부활 처리하지 않음
