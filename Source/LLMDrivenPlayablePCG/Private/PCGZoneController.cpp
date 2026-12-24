@@ -711,11 +711,11 @@ void APCGZoneController::LoadSampleZoneJson()
 {
     const FString SampleJson = TEXT(R"(
 {
-  "theme": "grassland",
+  "theme": "forest",
   "base_environment": {
-    "tree_density": 0.05,
+    "tree_density": 0.45,
     "rock_density": 0.15,
-    "grass_density": 0.3
+    "grass_density": 0.6
   },
   "main_path": {
     "path_type": "main",
